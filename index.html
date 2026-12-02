@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/styles.css">
   <script>
     (function () {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       var hash = location.hash || "";
       if (/^#(inbox|contacts|settings|campaigns|channels|team|developers|profile|invite)\b/i.test(hash)) {
         location.replace("https://app.chat.helixcer.com/" + hash + location.search);
@@ -227,6 +228,10 @@
   </footer>
   <script>
     document.getElementById("year").textContent = String(new Date().getFullYear());
+    if (!location.hash) {
+      window.addEventListener("load", () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+      window.addEventListener("pageshow", () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+    }
     const toggle = document.querySelector(".menu-toggle");
     const nav = document.querySelector(".nav");
     toggle.addEventListener("click", () => {
