@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/styles.css">
   <script>
     (function () {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       var hash = location.hash || "";
       if (/^#(inbox|contacts|settings|campaigns|channels|team|developers|profile|invite)\b/i.test(hash)) {
         location.replace("https://app.chat.helixcer.com/" + hash + location.search);
@@ -73,7 +74,7 @@
         </div>
         <div class="hero-proof">
           <div class="channel-stack" aria-label="Supported channels">
-            <img src="./assets/provider-whatsapp.png" alt="WhatsApp">
+            <img src="./assets/provider-whatsapp.png?v=20261202-wa3" alt="WhatsApp">
             <img src="./assets/provider-instagram.png" alt="Instagram">
             <img src="./assets/provider-facebook.png" alt="Facebook">
             <img src="./assets/provider-telegram.png" alt="Telegram">
@@ -101,7 +102,7 @@
               <div class="search-box">⌕ &nbsp; Search conversations</div>
               <div class="filter-row"><span class="filter-active">All <b>8</b></span><span>Unread</span><span>Assigned</span></div>
               <article class="conversation active">
-                <div class="person-avatar avatar-a">M</div><div class="conversation-info"><strong>Maya Fernandes <img src="./assets/provider-whatsapp.png" alt=""></strong><p>Could you help me with my order?</p></div><time>Now</time>
+                <div class="person-avatar avatar-a">M</div><div class="conversation-info"><strong>Maya Fernandes <img src="./assets/provider-whatsapp.png?v=20261202-wa3" alt=""></strong><p>Could you help me with my order?</p></div><time>Now</time>
               </article>
               <article class="conversation">
                 <div class="person-avatar avatar-b">A</div><div class="conversation-info"><strong>Aria Studio <img src="./assets/provider-instagram.png" alt=""></strong><p>Thank you! This is perfect.</p></div><time>2m</time>
@@ -132,7 +133,7 @@
     <section class="channels-section">
       <p>CONNECT THE CHANNELS YOUR CUSTOMERS ALREADY USE</p>
       <div class="channel-logos">
-        <div><img src="./assets/provider-whatsapp.png" alt="">WhatsApp</div>
+        <div><img src="./assets/provider-whatsapp.png?v=20261202-wa3" alt="">WhatsApp</div>
         <div><img src="./assets/provider-instagram.png" alt="">Instagram</div>
         <div><img src="./assets/provider-facebook.png" alt="">Messenger</div>
         <div><img src="./assets/provider-telegram.png" alt="">Telegram</div>
@@ -151,7 +152,7 @@
       </div>
       <div class="feature-grid">
         <article class="feature-card feature-large">
-          <div class="feature-art inbox-art"><div class="art-line"></div><div class="art-bubble">Hey! How can we help? <span>✓✓</span></div><div class="art-bubble light">I have a quick question about my order.</div><div class="art-channels"><img src="./assets/provider-whatsapp.png" alt=""><img src="./assets/provider-instagram.png" alt=""><img src="./assets/provider-facebook.png" alt=""><img src="./assets/provider-telegram.png" alt=""></div></div>
+          <div class="feature-art inbox-art"><div class="art-line"></div><div class="art-bubble">Hey! How can we help? <span>✓✓</span></div><div class="art-bubble light">I have a quick question about my order.</div><div class="art-channels"><img src="./assets/provider-whatsapp.png?v=20261202-wa3" alt=""><img src="./assets/provider-instagram.png" alt=""><img src="./assets/provider-facebook.png" alt=""><img src="./assets/provider-telegram.png" alt=""></div></div>
           <div class="feature-copy"><span class="feature-number">01</span><h3>One inbox for every channel</h3><p>Manage customer messages from your connected channels in one shared, easy-to-follow inbox.</p></div>
         </article>
         <article class="feature-card">
@@ -227,6 +228,10 @@
   </footer>
   <script>
     document.getElementById("year").textContent = String(new Date().getFullYear());
+    if (!location.hash) {
+      window.addEventListener("load", () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+      window.addEventListener("pageshow", () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+    }
     const toggle = document.querySelector(".menu-toggle");
     const nav = document.querySelector(".nav");
     toggle.addEventListener("click", () => {
