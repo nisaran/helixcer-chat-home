@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261205-periods">
+  <link rel="stylesheet" href="/styles.css?v=20261205-monthly-fallback">
   <script>
     (function () {
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -307,7 +307,9 @@
         const price = activePrice(plan, period);
         const free = isFree(price);
         const base = amountLabel(price.baseAmount);
-        const suffix = period?.suffix ? ` / ${period.suffix}` : "";
+        const suffix = period?.suffix
+          ? ` / ${period.suffix}`
+          : (free ? "" : " / month");
         const taxNote = hasTax(price)
           ? `+ applicable taxes${suffix}`
           : (free ? "Free to start" : suffix.trim());

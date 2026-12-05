@@ -112,8 +112,8 @@ body:has(.hero){background:var(--night)}
 .price-card:hover{transform:translateY(-5px);border-color:#a88bff}
 .price-card.is-free{border-color:rgba(86,217,155,.35)}
 .price-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.price-plan{font-size:10px;font-weight:700;letter-spacing:1.8px;color:#c7c4e0}.price-pill{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:20px;background:#173b35;color:#8fe0b7;font-size:8px;font-weight:700;white-space:nowrap}.price-pill i{width:5px;height:5px;border-radius:50%;background:#56d99b}
-.price-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:14px;padding:4px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
-.price-period{appearance:none;border:0;background:transparent;color:#a7acc2;font:inherit;font-size:9px;font-weight:700;letter-spacing:.4px;padding:8px 4px;border-radius:7px;cursor:pointer;transition:background .2s,color .2s}
+.price-periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;margin-top:14px;padding:4px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.price-period{appearance:none;border:0;background:transparent;color:#a7acc2;font:inherit;font-size:8px;font-weight:700;letter-spacing:.2px;padding:8px 2px;border-radius:7px;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
 .price-period:hover{color:#fff}.price-period.is-active{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(168,139,255,.45)}
 .price-discount{display:inline-flex;align-items:center;margin-left:8px;padding:3px 7px;border-radius:999px;background:rgba(86,217,155,.14);color:#8fe0b7;font-size:9px;font-weight:700;letter-spacing:.3px}
 .price-amount{display:flex;align-items:baseline;gap:3px;margin-top:18px;flex-wrap:wrap}.price-amount .currency{font-family:var(--display);font-size:22px;color:#b9a4ff}.price-amount strong{font-family:var(--display);font-size:48px;letter-spacing:-3px;line-height:1}.price-amount small{font-size:10px;color:#a7acc2;margin-left:7px}
