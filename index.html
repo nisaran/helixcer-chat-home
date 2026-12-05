@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261205-db-plans">
+  <link rel="stylesheet" href="/styles.css?v=20261205-no-expiry">
   <script>
     (function () {
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -287,7 +287,10 @@
         const taxNote = hasTax(plan) ? "+ applicable taxes" : (free ? "Free to start" : "");
         const validity = plan.validityDays
           ? `${plan.validityDays} days from the day you start`
-          : "Does not expire";
+          : "";
+        const summaryHtml = validity
+          ? `<p class="price-summary">${escapeHtml(validity)}</p>`
+          : "";
         const pill = free ? "Free trial" : "Available now";
         const amountHtml = free
           ? `<span class="currency">₹</span><strong>0</strong><small>${escapeHtml(taxNote)}</small>`
@@ -298,7 +301,7 @@
         return `<a class="price-card${free ? " is-free" : ""}" href="${APP_URL}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(aria)}">
         <div class="price-top"><span class="price-plan">${escapeHtml(String(plan.name || "Plan").toUpperCase())}</span><span class="price-pill"><i></i> ${escapeHtml(pill)}</span></div>
         <div class="price-amount">${amountHtml}</div>
-        <p class="price-summary">${escapeHtml(validity)}</p>
+        ${summaryHtml}
         <div class="price-divider"></div>
         <ul class="price-features">${featureItems(plan)}</ul>
         <span class="price-action">Get started <b>↗</b></span>
