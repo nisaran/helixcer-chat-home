@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261202-amz">
+  <link rel="stylesheet" href="/styles.css?v=20261205-db-plans">
   <script>
     (function () {
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -70,7 +70,7 @@
         <p class="hero-description">All your customer conversations, together at last. Bring your channels into one calm, organised workspace — and give every customer a better experience.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="https://app.chat.helixcer.com/" target="_blank" rel="noopener noreferrer">Launch Helixcer Chat <span>↗</span></a>
-          <a class="button button-secondary" href="#pricing">Explore the plan <span>↓</span></a>
+          <a class="button button-secondary" href="#pricing">Explore the plans <span>↓</span></a>
         </div>
         <div class="hero-proof">
           <div class="channel-stack" aria-label="Supported channels">
@@ -182,16 +182,10 @@
 
     <section class="pricing-section section-pad" id="pricing">
       <div class="pricing-orb"></div>
-      <div class="pricing-heading"><span class="eyebrow">STRAIGHTFORWARD PRICING</span><h2>Everything starts<br>with <span>one simple plan.</span></h2><p>No tier maze. No guesswork. A clear starting point for your team.</p></div>
-      <a class="price-card" href="#contact" aria-label="Basic plan, 399 rupees plus applicable taxes. Contact us to get started.">
-        <div class="price-top"><span class="price-plan">BASIC PLAN</span><span class="price-pill"><i></i> Available now</span></div>
-        <div class="price-amount"><span class="currency">₹</span><strong>399</strong><small>+ applicable taxes</small></div>
-        <p class="price-summary">A simpler way to manage all your customer conversations.</p>
-        <div class="price-divider"></div>
-        <ul class="price-features"><li>Unified omnichannel inbox</li><li>Connected messaging channels</li><li>Centralised customer contacts</li><li>Team collaboration &amp; assignments</li><li>Developer API access</li><li>One organised workspace</li></ul>
-        <span class="price-action">Get started <b>↗</b></span>
-        <small class="price-footnote">Click to contact our team and get started.</small>
-      </a>
+      <div class="pricing-heading"><span class="eyebrow">STRAIGHTFORWARD PRICING</span><h2>Plans that grow<br>with <span>your conversations.</span></h2><p>Pick the plan that fits your team. Prices stay in sync with your Helixcer Chat account.</p></div>
+      <div class="price-cards" id="priceCards" aria-live="polite">
+        <p class="price-loading">Loading plans…</p>
+      </div>
     </section>
 
     <section class="contact-section section-pad" id="contact">
@@ -245,6 +239,90 @@
       nav.classList.remove("nav-open");
       toggle.setAttribute("aria-expanded", "false");
     }));
+
+    (function loadPricingPlans() {
+      const grid = document.getElementById("priceCards");
+      if (!grid) return;
+      const PLANS_URL = "https://api.chat.helixcer.com/auth/plans";
+      const APP_URL = "https://app.chat.helixcer.com/";
+
+      const amountLabel = (amount) => {
+        const text = String(amount || "0.00");
+        return text.endsWith(".00") ? text.slice(0, -3) : text;
+      };
+      const hasTax = (plan) => Number(plan?.price?.taxPercent || 0) > 0;
+      const escapeHtml = (value) => String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+
+      const featureItems = (plan) => {
+        const limits = [...(plan.limits || [])];
+        const takeLimit = (feature) => {
+          const index = limits.findIndex((limit) =>
+            limit.key === feature.key
+            || String(limit.label || "").toLowerCase() === String(feature.label || "").toLowerCase()
+          );
+          if (index < 0) return null;
+          return limits.splice(index, 1)[0];
+        };
+        const rows = [];
+        (plan.features || []).forEach((feature) => {
+          if (!feature.enabled) return;
+          const limit = takeLimit(feature);
+          const limitText = limit && limit.value != null ? ` (Limit: ${limit.value})` : "";
+          rows.push(`<li>${escapeHtml(feature.label)}${escapeHtml(limitText)}</li>`);
+        });
+        limits.forEach((limit) => {
+          if (limit.value == null) return;
+          rows.push(`<li>${escapeHtml(limit.label)} (Limit: ${escapeHtml(limit.value)})</li>`);
+        });
+        return rows.join("");
+      };
+
+      const renderPlan = (plan) => {
+        const free = String(plan.price?.totalAmount || "0.00") === "0.00";
+        const base = amountLabel(plan.price?.baseAmount);
+        const taxNote = hasTax(plan) ? "+ applicable taxes" : (free ? "Free to start" : "");
+        const validity = plan.validityDays
+          ? `${plan.validityDays} days from the day you start`
+          : "Does not expire";
+        const pill = free ? "Free trial" : "Available now";
+        const amountHtml = free
+          ? `<span class="currency">₹</span><strong>0</strong><small>${escapeHtml(taxNote)}</small>`
+          : `<span class="currency">₹</span><strong>${escapeHtml(base)}</strong><small>${escapeHtml(taxNote)}</small>`;
+        const aria = free
+          ? `${plan.name} plan, free. Open Helixcer Chat to get started.`
+          : `${plan.name} plan, ${base} rupees${hasTax(plan) ? " plus applicable taxes" : ""}. Open Helixcer Chat to get started.`;
+        return `<a class="price-card${free ? " is-free" : ""}" href="${APP_URL}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(aria)}">
+        <div class="price-top"><span class="price-plan">${escapeHtml(String(plan.name || "Plan").toUpperCase())}</span><span class="price-pill"><i></i> ${escapeHtml(pill)}</span></div>
+        <div class="price-amount">${amountHtml}</div>
+        <p class="price-summary">${escapeHtml(validity)}</p>
+        <div class="price-divider"></div>
+        <ul class="price-features">${featureItems(plan)}</ul>
+        <span class="price-action">Get started <b>↗</b></span>
+        <small class="price-footnote">Opens Helixcer Chat to choose this plan.</small>
+      </a>`;
+      };
+
+      fetch(PLANS_URL, { credentials: "omit" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Plans could not be loaded.");
+          return response.json();
+        })
+        .then((data) => {
+          const plans = Array.isArray(data?.items) ? data.items : [];
+          if (!plans.length) {
+            grid.innerHTML = `<p class="price-empty">No plans are available yet. <a href="#contact">Contact us</a> to get started.</p>`;
+            return;
+          }
+          grid.innerHTML = plans.map(renderPlan).join("");
+        })
+        .catch(() => {
+          grid.innerHTML = `<p class="price-empty">Plans could not be loaded right now. <a href="#contact">Contact us</a> or <a href="${APP_URL}" target="_blank" rel="noopener noreferrer">open the app</a>.</p>`;
+        });
+    })();
   </script>
 </body>
 </html>
