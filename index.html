@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261206-sticky-header">
+  <link rel="stylesheet" href="/styles.css?v=20261206-feature-availability">
   <script>
     (function () {
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -267,6 +267,7 @@
       const hasTax = (price) => Number(price?.taxPercent || 0) > 0;
       const isFree = (price) => String(price?.totalAmount || "0.00") === "0.00";
 
+      const formatLimit = (value) => value == null ? "unlimited" : String(value);
       const featureItems = (plan) => {
         const limits = [...(plan.limits || [])];
         const takeLimit = (feature) => {
@@ -279,14 +280,14 @@
         };
         const rows = [];
         (plan.features || []).forEach((feature) => {
-          if (!feature.enabled) return;
+          const enabled = !!feature.enabled;
           const limit = takeLimit(feature);
-          const limitText = limit && limit.value != null ? ` (Limit: ${limit.value})` : "";
-          rows.push(`<li>${escapeHtml(feature.label)}${escapeHtml(limitText)}</li>`);
+          const limitText = limit ? ` (Limit: ${formatLimit(limit.value)})` : "";
+          const cls = enabled ? "" : ' class="is-off"';
+          rows.push(`<li${cls}>${escapeHtml(feature.label)}${escapeHtml(limitText)}</li>`);
         });
         limits.forEach((limit) => {
-          if (limit.value == null) return;
-          rows.push(`<li>${escapeHtml(limit.label)} (Limit: ${escapeHtml(limit.value)})</li>`);
+          rows.push(`<li>${escapeHtml(limit.label)} (Limit: ${escapeHtml(formatLimit(limit.value))})</li>`);
         });
         return rows.join("");
       };
