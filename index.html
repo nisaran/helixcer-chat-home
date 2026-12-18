@@ -284,7 +284,7 @@
         (plan.features || []).forEach((feature) => {
           const enabled = !!feature.enabled;
           const limit = takeLimit(feature);
-          const limitText = limit ? ` (Limit: ${formatLimit(limit.value)})` : "";
+          const limitText = enabled && limit ? ` (Limit: ${formatLimit(limit.value)})` : "";
           const cls = enabled ? "" : ' class="is-off"';
           rows.push(`<li${cls}>${escapeHtml(feature.label)}${escapeHtml(limitText)}</li>`);
         });
