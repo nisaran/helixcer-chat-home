@@ -20,3 +20,5 @@ Open `http://127.0.0.1:4173`.
 4. Keep the app on `app.chat.helixcer.com` (the `helixcer-chat` repository).
 
 Old app deep links such as `chat.helixcer.com/#inbox/...` redirect to `app.chat.helixcer.com`.
+
+Homepage sections use clean URLs (`/platform`, `/features`, `/pricing`, `/contact`). Each section has a small `.html` file that loads the homepage, and GitHub Pages serves it without the `.html` extension. Older `/#pricing`-style links are rewritten to these URLs.

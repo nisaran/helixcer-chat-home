@@ -32,10 +32,10 @@
       <span class="brand-title"><span class="brand-helixcer">Helixcer</span> <span class="brand-chat">Chat</span></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="/#platform">Platform</a>
-      <a href="/#features">Features</a>
-      <a href="/#pricing">Pricing</a>
-      <a href="/#contact">Contact</a>
+      <a href="/platform">Platform</a>
+      <a href="/features">Features</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/contact">Contact</a>
     </nav>
     <div class="header-actions">
       <a class="header-cta header-cta-primary" href="https://wa.me/916282010794?text=Hi%2C%0A%0AI%20want%20to%20know%20more%20about%20Helixcer%20Chat." target="_blank" rel="noopener noreferrer">Get started</a>
@@ -133,9 +133,9 @@
     <a class="footer-brand" href="/"><img src="./assets/helixcer-chat-192.png?v=20261207-logo-h-icon" alt="" width="36" height="36"><span class="brand-title"><span class="brand-helixcer">Helixcer</span> <span class="brand-chat">Chat</span></span></a>
     <p>© <span id="year"></span> Helixcer. All conversations, connected.</p>
     <div class="footer-links">
-      <a href="/#features">Features</a>
-      <a href="/#pricing">Pricing</a>
-      <a href="/#contact">Contact</a>
+      <a href="/features">Features</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/contact">Contact</a>
       <a href="/privacy.html">Privacy Policy</a>
       <a href="/terms.html">Terms &amp; Conditions</a>
       <a href="https://app.chat.helixcer.com/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
@@ -144,6 +144,12 @@
 
   <script>
     document.getElementById("year").textContent = String(new Date().getFullYear());
+    document.querySelector(".skip-link").addEventListener("click", (event) => {
+      event.preventDefault();
+      const main = document.getElementById("main");
+      main.setAttribute("tabindex", "-1");
+      main.focus();
+    });
     const toggle = document.querySelector(".menu-toggle");
     const nav = document.querySelector(".nav");
     toggle.addEventListener("click", () => {
