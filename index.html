@@ -33,6 +33,11 @@
       var hash = location.hash || "";
       if (/^#(inbox|contacts|settings|campaigns|channels|team|developers|profile|invite)\b/i.test(hash)) {
         location.replace("https://app.chat.helixcer.com/" + hash + location.search);
+        return;
+      }
+      var section = hash.slice(1);
+      if (/^(platform|features|pricing|contact)$/.test(section)) {
+        history.replaceState(null, "", "/" + section + location.search);
       }
     })();
   </script>
@@ -50,10 +55,10 @@
       <span class="brand-title"><span class="brand-helixcer">Helixcer</span> <span class="brand-chat">Chat</span></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="#platform">Platform</a>
-      <a href="#features">Features</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#contact">Contact</a>
+      <a href="/platform">Platform</a>
+      <a href="/features">Features</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/contact">Contact</a>
     </nav>
     <div class="header-actions">
       <a class="header-cta header-cta-primary" href="https://wa.me/916282010794?text=Hi%2C%0A%0AI%20want%20to%20know%20more%20about%20Helixcer%20Chat." target="_blank" rel="noopener noreferrer">Get started</a>
@@ -70,7 +75,7 @@
         <p class="hero-description">All your customer conversations, together at last. Bring your channels into one calm, organised workspace — and give every customer a better experience.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="https://app.chat.helixcer.com/" target="_blank" rel="noopener noreferrer">Launch Helixcer Chat <span>↗</span></a>
-          <a class="button button-secondary" href="#pricing">Explore the plans <span>↓</span></a>
+          <a class="button button-secondary" href="/pricing">Explore the plans <span>↓</span></a>
         </div>
         <div class="hero-proof">
           <div class="channel-stack" aria-label="Supported channels">
@@ -210,9 +215,9 @@
     <a class="footer-brand" href="/"><img src="./assets/helixcer-chat-192.png?v=20261207-logo-h-icon" alt="" width="36" height="36"><span class="brand-title"><span class="brand-helixcer">Helixcer</span> <span class="brand-chat">Chat</span></span></a>
     <p>© <span id="year"></span> Helixcer. All conversations, connected.</p>
     <div class="footer-links">
-      <a href="#features">Features</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#contact">Contact</a>
+      <a href="/features">Features</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/contact">Contact</a>
       <a href="/privacy.html">Privacy Policy</a>
       <a href="/terms.html">Terms &amp; Conditions</a>
       <a href="https://app.chat.helixcer.com/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
@@ -226,10 +231,63 @@
   </footer>
   <script>
     document.getElementById("year").textContent = String(new Date().getFullYear());
-    if (!location.hash) {
-      window.addEventListener("load", () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
-      window.addEventListener("pageshow", () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
-    }
+    (function sectionRouting() {
+      const sections = ["platform", "features", "pricing", "contact"];
+      const sectionFromPath = (path) => {
+        const name = path.replace(/^\/+|\/+$|\.html$/g, "");
+        return sections.includes(name) ? name : "";
+      };
+      const scrollToSection = (name, behavior) => {
+        const target = name && document.getElementById(name);
+        if (target) target.scrollIntoView({ behavior, block: "start" });
+        else window.scrollTo({ top: 0, left: 0, behavior });
+      };
+      const alignToPath = () => scrollToSection(sectionFromPath(location.pathname), "instant");
+
+      let userScrolled = false;
+      ["wheel", "touchstart", "keydown", "pointerdown"].forEach((type) =>
+        window.addEventListener(type, () => { userScrolled = true; }, { passive: true, once: true })
+      );
+      alignToPath();
+      window.addEventListener("load", () => { if (!userScrolled) alignToPath(); });
+      document.addEventListener("plans:rendered", () => { if (!userScrolled) alignToPath(); });
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted || !userScrolled) alignToPath();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest("a[href]");
+        if (!link || link.target === "_blank") return;
+        const href = link.getAttribute("href");
+        if (href === "#main") {
+          event.preventDefault();
+          const main = document.getElementById("main");
+          main.setAttribute("tabindex", "-1");
+          main.focus();
+          return;
+        }
+        const name = sectionFromPath(href);
+        if (!name && href !== "/") return;
+        event.preventDefault();
+        userScrolled = true;
+        const path = name ? "/" + name : "/";
+        if (location.pathname !== path) history.pushState(null, "", path + location.search);
+        scrollToSection(name, "smooth");
+      });
+
+      window.addEventListener("popstate", () => {
+        userScrolled = true;
+        scrollToSection(sectionFromPath(location.pathname), "smooth");
+      });
+      window.addEventListener("hashchange", () => {
+        const name = location.hash.slice(1);
+        if (!sections.includes(name)) return;
+        history.replaceState(null, "", "/" + name + location.search);
+        userScrolled = true;
+        scrollToSection(name, "smooth");
+      });
+    })();
     const toggle = document.querySelector(".menu-toggle");
     const nav = document.querySelector(".nav");
     toggle.addEventListener("click", () => {
@@ -352,7 +410,7 @@
         .then((data) => {
           const plans = Array.isArray(data?.items) ? data.items : [];
           if (!plans.length) {
-            grid.innerHTML = `<p class="price-empty">No plans are available yet. <a href="#contact">Contact us</a> to get started.</p>`;
+            grid.innerHTML = `<p class="price-empty">No plans are available yet. <a href="/contact">Contact us</a> to get started.</p>`;
             return;
           }
           plans.forEach((plan) => {
@@ -372,8 +430,9 @@
           });
         })
         .catch(() => {
-          grid.innerHTML = `<p class="price-empty">Plans could not be loaded right now. <a href="#contact">Contact us</a> or <a href="${APP_URL}" target="_blank" rel="noopener noreferrer">open the app</a>.</p>`;
-        });
+          grid.innerHTML = `<p class="price-empty">Plans could not be loaded right now. <a href="/contact">Contact us</a> or <a href="${APP_URL}" target="_blank" rel="noopener noreferrer">open the app</a>.</p>`;
+        })
+        .finally(() => document.dispatchEvent(new Event("plans:rendered")));
     })();
   </script>
 </body>

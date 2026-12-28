@@ -14,6 +14,11 @@
         location.replace("https://app.chat.helixcer.com/" + hash + location.search);
         return;
       }
+      var section = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+      if (/^(platform|features|pricing|contact)$/.test(section)) {
+        location.replace("/" + section + location.search);
+        return;
+      }
       location.replace("/" + location.search + hash);
     })();
   </script>
