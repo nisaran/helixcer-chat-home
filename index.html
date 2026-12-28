@@ -316,6 +316,10 @@
         const taxNote = hasTax(price)
           ? `+ applicable taxes${suffix}`
           : (free ? "Free to start" : suffix.trim());
+        const validityDays = Number(plan.validityDays || 0);
+        const validityHtml = validityDays > 0
+          ? `<p class="price-summary">${validityDays} ${validityDays === 1 ? "day" : "days"}</p>`
+          : "";
         const discount = Number(period?.discountPercent || 0);
         const discountHtml = discount > 0
           ? `<span class="price-discount">Save ${escapeHtml(amountLabel(period.discountPercent))}%</span>`
@@ -328,6 +332,7 @@
         <div class="price-top"><span class="price-plan">${escapeHtml(String(plan.name || "Plan").toUpperCase())}</span><span class="price-pill"><i></i> ${escapeHtml(pill)}</span></div>
         ${periodToggle(plan, period)}
         <div class="price-amount">${amountHtml}</div>
+        ${validityHtml}
         <div class="price-divider"></div>
         <ul class="price-features">${featureItems(plan)}</ul>
         <a class="price-action" href="${APP_URL}" target="_blank" rel="noopener noreferrer">Get started <b>↗</b></a>
