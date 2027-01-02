@@ -328,6 +328,8 @@
       const isFree = (price) => String(price?.totalAmount || "0.00") === "0.00";
 
       const formatLimit = (value) => value == null ? "unlimited" : String(value);
+      const formatFeatureLimit = (limit) =>
+        limit.key === "api" && limit.value != null ? `${formatLimit(limit.value)}/month` : formatLimit(limit.value);
       const featureItems = (plan) => {
         const limits = [...(plan.limits || [])];
         const takeLimit = (feature) => {
@@ -342,7 +344,7 @@
         (plan.features || []).forEach((feature) => {
           const enabled = !!feature.enabled;
           const limit = takeLimit(feature);
-          const limitText = enabled && limit ? ` (Limit: ${formatLimit(limit.value)})` : "";
+          const limitText = enabled && limit ? ` (Limit: ${formatFeatureLimit(limit)})` : "";
           const cls = enabled ? "" : ' class="is-off"';
           rows.push(`<li${cls}>${escapeHtml(feature.label)}${escapeHtml(limitText)}</li>`);
         });
