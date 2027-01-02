@@ -1,5 +1,5 @@
 (function () {
-  fetch("/index.html")
+  fetch("/index.html", { cache: "no-cache" })
     .then(function (response) {
       if (!response.ok) throw new Error("Homepage could not be loaded.");
       return response.text();
